@@ -2,17 +2,29 @@
 
 Shared header, footer, logo, and design tokens for the HEARTLAND Protocol network of sites.
 
-Every consuming site — `heartlandprotocol.org` and its seven subdomains — imports from this package so headers, footers, palette, typography, and cross-links stay in lockstep.
+## Release candidate 0.3.0-rc.1
 
-## Install
+This candidate adds an implementation resources link to the default network menu and footer. It keeps eight site identifiers and separates research archives from educational tools. Install the GitHub tag `v0.3.0-rc.1` for this candidate. Custom navigation and vendored copies are reviewed separately.
 
-This package is not published to npm. Consume it directly from GitHub:
+### Review in isolation
+
+From the package root, copy the source and lockfile into a temporary directory. This leaves any existing `dist/` intact. The build emits both entry points before the rendering tests run.
 
 ```bash
-npm install github:vickymuller-md/heartland-ui#v0.1.0
+review="$(mktemp -d)"
+cp -R src tests README.md package.json package-lock.json tsconfig.json tsup.config.ts "$review/"
+(
+  set -e
+  cd "$review"
+  npm ci --ignore-scripts --no-audit --no-fund
+  npm run typecheck
+  npm run build
+  npm test
+  npm pack --ignore-scripts --dry-run
+)
 ```
 
-Pin to a tag or commit SHA to avoid surprise updates.
+For visual review, run `npm pack --ignore-scripts` in the built temporary copy and install that local tarball in a disposable consumer copy. Check the default menu, a custom menu, the footer, scroll access on a narrow screen and the resource destination. Pin each consumer to its approved GitHub tag or commit.
 
 ## Usage
 
@@ -24,13 +36,15 @@ In your root layout (`app/layout.tsx`):
 import { Masthead, Colophon } from '@heartland/ui';
 import '@heartland/ui/css/theme.css';
 
+const siteVersion = process.env.NEXT_PUBLIC_SITE_VERSION;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <body>
         <Masthead currentSite="app" cta={{ label: 'Sign in', href: '/login' }} />
         <main>{children}</main>
-        <Colophon currentSite="app" version="v1.0.2" />
+        <Colophon currentSite="app" version={siteVersion} />
       </body>
     </html>
   );
@@ -51,21 +65,25 @@ This exposes the HEARTLAND palette as `bg-terminal`, `text-cool`, `border-grid`,
 ## The 8 sites
 
 ```ts
-import { HEARTLAND_NETWORK, findSite } from '@heartland/ui';
-// or, if you only need the data (no React):
-import { HEARTLAND_NETWORK } from '@heartland/ui/tokens/network';
+import { HEARTLAND_NETWORK, HEARTLAND_EXTERNAL_LINKS, findSite } from '@heartland/ui/tokens/network';
+
+const resourceLink = HEARTLAND_EXTERNAL_LINKS.resources;
 ```
 
 | id | URL | Purpose |
 |-|-|-|
 | `home` | https://heartlandprotocol.org | Umbrella domain / protocol overview |
-| `app` | https://app.heartlandprotocol.org | Clinical decision support PWA |
-| `scoring` | https://scoring.heartlandprotocol.org | npm package + live calculator |
+| `app` | https://app.heartlandprotocol.org | Clinical implementation companion with fictional examples |
+| `scoring` | https://scoring.heartlandprotocol.org | Proposed point score and calculator. Zod checks inputs. Clinical prediction remains unvalidated. |
 | `guide` | https://guide.heartlandprotocol.org | Offline pocket reference |
 | `atlas` | https://atlas.heartlandprotocol.org | US cardiology access atlas |
 | `redcap` | https://redcap.heartlandprotocol.org | REDCap instruments |
 | `synthetic` | https://synthetic.heartlandprotocol.org | Synthetic HF cohort generator |
 | `fhir` | https://fhir.heartlandprotocol.org | FHIR Implementation Guide |
+
+[Implementation resources](https://heartlandprotocol.org/implementation#resources) is a page on the home site. The `resources` link keeps the eight existing site IDs intact. Custom `navItems` replace the default menu. Use the shared link explicitly there when needed.
+
+The archive keys identify specific records. `toolkitV341` links to the [v3.4.1 archive](https://doi.org/10.5281/zenodo.23076249). The existing `zenodo` key continues to identify the [earlier v3.3 archive](https://doi.org/10.5281/zenodo.19101219). The OSF project record and Cureus article are separate references. None of these records identifies this UI candidate.
 
 ## Masthead props
 
@@ -85,29 +103,19 @@ import { HEARTLAND_NETWORK } from '@heartland/ui/tokens/network';
 | `extraBlocks` | `ColophonBlock[]` | Site-specific blocks (Package, Platform) shown before Research + Network. |
 | `description` | `ReactNode` | Override the brand paragraph. |
 | `legal` | `ReactNode` | Override the clinical/legal microcopy. |
-| `version` | `string` | Appears in the copyright bar (e.g. `v1.0.2`). |
+| `version` | `string` | Version of the consuming site shown in the copyright bar. |
+| `archive` | `ColophonLink` | Separate software archive with its own version label and link. |
 
 ## Adding a new subdomain
 
-1. Append an entry to `src/tokens/network.ts`.
-2. Bump `package.json#version` (semver minor).
-3. `git tag v0.X.0 && git push --tags`.
-4. Consuming sites upgrade with `npm install github:vickymuller-md/heartland-ui#v0.X.0`.
-
-## Build
-
-```bash
-npm install
-npm run build      # emits dist/ via tsup
-npm run typecheck
-```
+Update the identifier union, network list and tests together. Review package and lockfile versions before preparing a release. Each consumer needs a separate upgrade after release. A vendored copy needs a separate refresh.
 
 ## Software preservation
 
 Software Heritage snapshot (archived 2026-08-25): [`swh:1:snp:b9946c447fd60f657f0755bf028e1878f6e40874`](https://archive.softwareheritage.org/swh:1:snp:b9946c447fd60f657f0755bf028e1878f6e40874/)
 
-This persistent SWHID identifies the repository snapshot captured on that date; archival does not imply endorsement or validation.
+The identifier refers only to the historical snapshot captured on that date. Archival confers no endorsement or clinical validation.
 
 ## License
 
-MIT © Vicky Muller Ferreira, MD
+The UI code is licensed under MIT. © Vicky Muller Ferreira, MD. Check each linked publication, dataset or tool for its own license and reuse terms.

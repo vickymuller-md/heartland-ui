@@ -27,7 +27,7 @@ export interface ColophonProps {
   extraBlocks?: ColophonBlock[];
   /** Optional description text shown under the wordmark. Defaults to a generic tagline. */
   description?: ReactNode;
-  /** Override the legal microcopy. Keep brief; default carries the HIPAA/PHI guardrail. */
+  /** Override the educational use notice for this site. */
   legal?: ReactNode;
   /** Version label shown at the bottom right. E.g. "v3.2", "v1.0.2". */
   version?: string;
@@ -40,10 +40,10 @@ export interface ColophonProps {
 }
 
 const DEFAULT_DESCRIPTION =
-  'Heart failure Evidence-based Access in Rural Treatment, Linking Advanced Network Delivery — an implementation framework described in a peer-reviewed article, with an open-source companion toolkit and app.';
+  'HEARTLAND offers an implementation toolkit for rural heart failure teams. The article describes the framework. Its publication does not establish the accuracy of the proposed score or the effectiveness of the software.';
 
 const DEFAULT_LEGAL =
-  'Built by Vicky Muller Ferreira, MD. Educational implementation-support resource for healthcare professionals. Not medical advice, not a diagnostic tool, and not a substitute for clinical judgment.';
+  'Educational implementation-support resource for healthcare professionals. Use fictional information in public tools. These materials provide no medical advice or diagnosis and cannot replace clinical judgment. Any clinical use requires local review and authorization.';
 
 /**
  * Colophon — uncluttered footer shared across every HEARTLAND site.
@@ -76,7 +76,7 @@ export function Colophon({
             <p className="mt-4 max-w-md font-editorial text-[14.5px] leading-relaxed text-cool/70">
               {description}
             </p>
-            <p className="mt-6 font-editorial text-[12.5px] leading-relaxed text-stone">
+            <p className="mt-6 font-editorial text-[12.5px] leading-relaxed text-cool/80">
               {legal}
             </p>
           </div>
@@ -101,8 +101,11 @@ export function Colophon({
             <FooterLink href={HEARTLAND_EXTERNAL_LINKS.cureus} external>
               Cureus article
             </FooterLink>
+            <FooterLink href={HEARTLAND_EXTERNAL_LINKS.toolkitV341} external>
+              Toolkit v3.4.1 archive (Zenodo)
+            </FooterLink>
             <FooterLink href={HEARTLAND_EXTERNAL_LINKS.zenodo} external>
-              Implementation Toolkit V3.3 (Zenodo)
+              Earlier toolkit v3.3 (Zenodo)
             </FooterLink>
             {archive && (
               <FooterLink href={archive.href} external={archive.external ?? true}>
@@ -110,7 +113,7 @@ export function Colophon({
               </FooterLink>
             )}
             <FooterLink href={HEARTLAND_EXTERNAL_LINKS.osf} external>
-              OSF deposit
+              OSF project record
             </FooterLink>
             <FooterLink href={HEARTLAND_EXTERNAL_LINKS.orcid} external>
               ORCID profile
@@ -119,6 +122,9 @@ export function Colophon({
 
           {/* Network block -- always included */}
           <FooterBlock title="Network">
+            <FooterLink href={HEARTLAND_EXTERNAL_LINKS.resources} external={currentSite !== 'home'}>
+              Implementation resources
+            </FooterLink>
             {HEARTLAND_NETWORK.map((entry) => (
               <FooterLink
                 key={entry.id}
@@ -132,11 +138,11 @@ export function Colophon({
           </FooterBlock>
         </div>
 
-        <div className="mt-14 flex flex-col gap-3 border-t border-grid pt-6 font-editorial text-[12.5px] text-stone md:flex-row md:items-center md:justify-between">
-          <p>© {year} Vicky Muller Ferreira, MD · Released under MIT</p>
+        <div className="mt-14 flex flex-col gap-3 border-t border-grid pt-6 font-editorial text-[12.5px] text-cool/80 md:flex-row md:items-center md:justify-between">
+          <p>© {year} Vicky Muller Ferreira, MD · Check each resource for its license and reuse terms.</p>
           <p>
             {currentSite === 'home' ? 'HEARTLAND Protocol' : `Heartland · ${site.shortLabel}`}
-            {version ? ` · ${version}` : ''} · open source
+            {version ? ` · ${version}` : ''}
           </p>
         </div>
       </div>
@@ -181,13 +187,13 @@ function FooterLink({
         href={href}
         {...externalAttrs}
         aria-current={current ? 'page' : undefined}
-        className={`inline-flex items-baseline gap-1 transition-colors hover:text-alert ${
+        className={`inline-flex items-baseline gap-1 transition-colors hover:text-signal-deep hover:underline ${
           current ? 'text-cool' : 'text-cool/80'
         }`}
       >
         {children}
         {external && (
-          <span className="text-[11px] text-stone" aria-hidden>
+          <span className="text-[11px] text-cool/80" aria-hidden>
             ↗
           </span>
         )}

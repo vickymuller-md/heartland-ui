@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { HeartLineMark } from './HeartLineMark';
 import {
+  HEARTLAND_EXTERNAL_LINKS,
   HEARTLAND_NETWORK,
   findSite,
   type HeartlandSiteId,
@@ -35,7 +36,7 @@ export interface MastheadProps {
   secondaryCta?: MastheadCta;
   /**
    * Override the wordmark. Defaults to the site's label from the network config
-   * (e.g. "Heartland" for home, "Heartland · Clinical App" for app).
+   * (e.g. "Heartland" for home, "Heartland · App" for app).
    */
   wordmark?: ReactNode;
   /** Optional small version chip shown after the wordmark (e.g. "v1.0.2"). */
@@ -69,7 +70,7 @@ export function Masthead({
 
   return (
     <header className="sticky top-0 z-40 border-b border-grid bg-terminal/85 backdrop-blur supports-[backdrop-filter]:bg-terminal/70">
-      <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-8 px-6 py-5">
+      <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-3 px-6 py-5 md:gap-8">
         <a href={href} className="group flex items-center gap-2.5">
           <HeartLineMark className="h-7 w-7 text-alert transition-transform group-hover:scale-105" />
           <span className="font-editorial text-[18px] font-semibold tracking-tight text-cool">
@@ -93,7 +94,7 @@ export function Masthead({
                 href={item.href}
                 target={item.external ? '_blank' : undefined}
                 rel={item.external ? 'noopener noreferrer' : undefined}
-                className="transition-colors hover:text-alert"
+                className="transition-colors hover:text-signal-deep"
               >
                 {item.label}
               </a>
@@ -113,7 +114,7 @@ export function Masthead({
             >
               {secondaryCta.label}
               {secondaryCta.external ? (
-                <span className="text-[11px] text-stone" aria-hidden>
+                <span className="text-[11px] text-cool/80" aria-hidden>
                   ↗
                 </span>
               ) : null}
@@ -139,17 +140,22 @@ export function Masthead({
 }
 
 /**
- * Network switcher -- a compact <details> dropdown listing the 8 HEARTLAND
- * subdomains. Pure HTML/CSS, no JS dependency, no portal. Degrades gracefully
+ * Network switcher with a resources shortcut and eight site roots. Pure HTML/CSS, no JS dependency, no portal. Degrades gracefully
  * in Astro or static renderers.
  */
 function NetworkSwitcher({ currentSite }: { currentSite: HeartlandSiteId }) {
   return (
-    <details className="relative hidden md:block">
-      <summary className="cursor-pointer list-none font-editorial text-[14px] text-cool/80 transition-colors hover:text-alert">
+    <details className="relative order-last w-full md:order-none md:w-auto">
+      <summary className="flex min-h-10 cursor-pointer list-none items-center font-editorial text-[14px] text-cool/80 transition-colors hover:text-signal-deep">
         HEARTLAND Network ▾
       </summary>
-      <ul className="absolute right-0 top-full z-50 mt-3 w-72 rounded-2xl border border-grid bg-panel p-3 shadow-lg">
+      <ul className="absolute right-0 top-full z-50 mt-2 max-h-[55dvh] w-full overflow-y-auto rounded-2xl border border-grid bg-panel p-3 shadow-lg md:w-80">
+        <li className="mb-1 border-b border-grid pb-1">
+          <a href={HEARTLAND_EXTERNAL_LINKS.resources}
+            className="block rounded-lg px-3 py-3 font-editorial text-[14px] font-semibold text-signal-deep underline hover:bg-panel-hi">
+            Implementation resources
+          </a>
+        </li>
         {HEARTLAND_NETWORK.map((site) => (
           <li key={site.id}>
             <a
@@ -162,8 +168,8 @@ function NetworkSwitcher({ currentSite }: { currentSite: HeartlandSiteId }) {
               aria-current={site.id === currentSite ? 'page' : undefined}
             >
               <span className="block font-medium">{site.label}</span>
-              <span className="mt-0.5 block text-[12px] text-stone">
-                {site.url.replace('https://', '')}
+              <span className="mt-0.5 block text-[12px] text-cool/80">
+                {site.tagline}
               </span>
             </a>
           </li>
